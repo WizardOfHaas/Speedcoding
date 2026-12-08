@@ -1011,11 +1011,11 @@ export function parseAndLoad(s: string){
 
         //Test if line is expression or data directive
         if(/DATA/.test(l)){
-            const parts = l.split(" ")
+            const parts = l.split(/\s+/)
             let addr = parseInt(parts[0])
 
             parts.slice(2).forEach((i) => {
-                mem[addr] = parseInt(i)
+                mem[addr] = parseFloat(i)
                 addr++
             })
         }else if(/[0-9]+\s+[A-Z]+\s+[0-9]\s+[0-9]+\s+[0-9]+\s+[0-9]+\s+[A-Z\-]+\s+[0-9\-]+/.test(l)){
