@@ -1117,10 +1117,10 @@ export function parseAndLoad(s: string){
             * This is an anachronism, but makes it so that we can define a whole initial state in one file
             */
             l.trim().split(/\s+/)
-            const parts = l.split(' ')
+            const parts = l.split(/\s+/)
 
             if(parts[1] in tapes){
-                tapes[parts[1]].write(parts.slice(2).map((s) => parseInt(s)))
+                tapes[parts[1]].write(parts.slice(2).map((s) => parseFloat(s)))
             }
         }
     })
