@@ -1,4 +1,4 @@
-import { Tape } from './tape'
+import { Tape, END_MARKER } from './tape'
 import { Drum } from './drum'
 
 type TExpression = {
@@ -84,6 +84,34 @@ export let drums = {
  * Print goes here, to be picked up later
  */
 export let printBuffer: Array<string> = []
+
+
+function readForwardTapeOP(code: number, tapeID : string ) : TOperation {
+    return {
+        identifier: "RFTP" + tapeID,
+        code,
+        execute:(exp) => {
+            let record = tapes[tapeID].readForward();
+            if ( record == END_MARKER )
+                return exp.LOC+2    //TODO: P23, EOF Skip will also skip the current instruction's OP2
+            mem.splice(Q(exp, "A"), Q(exp, "B") - Q(exp, "A") + 1, ...record.slice(0, Q(exp, "B") - Q(exp, "A") + 1))
+            return exp.LOC + 1
+        },
+        timing: (exp) => 14 + 1.6 * (Q(exp, "B") - Q(exp, "A") + 1)
+    }
+}
+
+function endFileTapeOp(code: number, tapeID : string ) : TOperation {
+    return {
+        identifier: "EFTP" + tapeID,
+        code,
+        execute:(exp) => {
+            tapes[tapeID].endFile();
+            return exp.LOC + 1
+        },
+        timing: (exp) => 690 //Six feet of tape
+    }
+}
 
 const OP1s: Record<number, TOperation> = {
     /**
@@ -274,15 +302,30 @@ const OP1s: Record<number, TOperation> = {
         timing: (exp) => 14 + 1.6 * (Q(exp, "B") - Q(exp, "A") + 1)
     },
 
-    435: {
-        identifier: "RFTPJ",
-        code: 435,
+    534: {
+        identifier: "WRTPL",
+        code: 534,
         execute: (exp) => {
-            mem.splice(Q(exp, "A"), Q(exp, "B") - Q(exp, "A") + 1, ...tapes['J'].read().slice(0, Q(exp, "B") - Q(exp, "A") + 1))
+            tapes['L'].write(mem.slice(Q(exp, "A"), Q(exp, "B") + 1))
             return exp.LOC + 1
         },
         timing: (exp) => 14 + 1.6 * (Q(exp, "B") - Q(exp, "A") + 1)
     },
+
+    535: {
+        identifier: "WRTPM",
+        code: 535,
+        execute: (exp) => {
+            tapes['M'].write(mem.slice(Q(exp, "A"), Q(exp, "B") + 1))
+            return exp.LOC + 1
+        },
+        timing: (exp) => 14 + 1.6 * (Q(exp, "B") - Q(exp, "A") + 1)
+    },
+
+    435: readForwardTapeOP(435, "J"),
+    437: readForwardTapeOP(437, "K"),
+    439: readForwardTapeOP(439, "L"),
+    441: readForwardTapeOP(441, "M"),
 
     556: {
         identifier: "SFTPJ",
@@ -304,15 +347,53 @@ const OP1s: Record<number, TOperation> = {
         timing: (exp) => 14
     },
 
-    566: {
-        identifier: "EFTPK",
-        code: 566,
+    564: endFileTapeOp(564, "J"),
+    566: endFileTapeOp(566, "K"),
+    568: endFileTapeOp(568, "L"),
+    570: endFileTapeOp(570, "M"),
+
+    572: {
+        identifier: "RWTPJ",
+        code: 572,
         execute: (exp) => {
-            //This is currently a no-op
+            tapes['J'].rewind();
+            return exp.LOC + 1
+        },
+        timing: (exp) => 2.832 //TODO Make this dependent on tape length
+    },
+
+    574: {
+        identifier: "RWTPK",
+        code: 574,
+        execute: (exp) => {
+            tapes['K'].rewind();
             return exp.LOC + 1
         },
         timing: (exp) => 2.832
     },
+
+    576: {
+        identifier: "RWTPL",
+        code: 576,
+        execute: (exp) => {
+            tapes['L'].rewind();
+            return exp.LOC + 1
+        },
+        timing: (exp) => 2.832
+    },
+
+    578: {
+        identifier: "RWTPM",
+        code: 578,
+        execute: (exp) => {
+            tapes['M'].rewind();
+            return exp.LOC + 1
+        },
+        timing: (exp) => 2.832
+    },
+
+
+
 
     497: {
         identifier: "WRDRP",
@@ -1043,6 +1124,10 @@ export function parseAndLoad(s: string){
             }
         }
     })
+
+    for ( let t of ['J','K','L', 'M'])
+        if ( tapes[t].getRecords().length )
+            tapes[t].endFile();
 
     //Rewind the tapes!
     rewindTapes()
