@@ -113,6 +113,33 @@ function endFileTapeOp(code: number, tapeID : string ) : TOperation {
     }
 }
 
+function rewindTapeOp(code: number, tapeID : string ) : TOperation {
+    //The Type 726 Tape Drive rewound at 75ips
+    //The Type 727 did 500ips
+    const inchesPerSec = 75; 
+    const feetPerTape = 1400
+    const wordsPerTape = 200000
+    const feetPerWord = feetPerTape / wordsPerTape
+    const inchesPerWord = feetPerWord * 12;
+    const secondsPerWord = inchesPerWord / inchesPerSec
+    const millisPerWord = secondsPerWord * 1000;
+
+    //Store the number of words at rewind time and
+    //use it to calculate the timing. Ugly.
+    let wordsForTiming = 0;
+
+    return {
+        identifier: "RWTP" + tapeID,
+        code,
+        execute: (exp) => {
+            wordsForTiming = tapes[tapeID].records.reduce((sum, record) => sum + record.length, 0)
+            tapes[tapeID].rewind();
+            return exp.LOC + 1
+        },
+        timing: (exp) => 10 * wordsForTiming * millisPerWord
+    }
+}
+
 const OP1s: Record<number, TOperation> = {
     /**
      * Math Operations
@@ -352,48 +379,10 @@ const OP1s: Record<number, TOperation> = {
     568: endFileTapeOp(568, "L"),
     570: endFileTapeOp(570, "M"),
 
-    572: {
-        identifier: "RWTPJ",
-        code: 572,
-        execute: (exp) => {
-            tapes['J'].rewind();
-            return exp.LOC + 1
-        },
-        timing: (exp) => 2.832 //TODO Make this dependent on tape length
-    },
-
-    574: {
-        identifier: "RWTPK",
-        code: 574,
-        execute: (exp) => {
-            tapes['K'].rewind();
-            return exp.LOC + 1
-        },
-        timing: (exp) => 2.832
-    },
-
-    576: {
-        identifier: "RWTPL",
-        code: 576,
-        execute: (exp) => {
-            tapes['L'].rewind();
-            return exp.LOC + 1
-        },
-        timing: (exp) => 2.832
-    },
-
-    578: {
-        identifier: "RWTPM",
-        code: 578,
-        execute: (exp) => {
-            tapes['M'].rewind();
-            return exp.LOC + 1
-        },
-        timing: (exp) => 2.832
-    },
-
-
-
+    572: rewindTapeOp(572, "J"),
+    574: rewindTapeOp(574, "K"),
+    576: rewindTapeOp(576, "L"),
+    578: rewindTapeOp(578, "M"),
 
     497: {
         identifier: "WRDRP",
