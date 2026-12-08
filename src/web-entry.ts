@@ -1,4 +1,5 @@
 import { execute, parseAndLoad, mem, getRunning, getIp, setIp, setRunning, unpack, prettyOp, step, tapes, printBuffer, IP, RA, RB, RC, AC, elapsedMillis, drums, setSenseP, setSenseQ } from './vm'
+import { END_MARKER } from './tape'
 
 function displayMem(){
     document.getElementById("mem").innerHTML = mem.map((d, addr) => {
@@ -13,7 +14,8 @@ function displayTape(tapeName: string){
     document.getElementById("tape-" + tapeName).innerHTML = ""
     tapes[tapeName].getRecords().forEach((r, i) => {
         const c = (i === tapes[tapeName].getHead() ? "current-op" : "")
-        document.getElementById("tape-" + tapeName).innerHTML += "<tr class='" + c + "'><td>" + r.join(", ") + "</td></tr>"
+        const txt = r==END_MARKER?"[EOF]":r.join(", ");
+        document.getElementById("tape-" + tapeName).innerHTML += "<tr class='" + c + "'><td>" + txt + "</td></tr>"
     })
 }
 
