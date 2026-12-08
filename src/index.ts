@@ -22,9 +22,9 @@ while(getRunning()){
 
 //Optional ram dump
 // -dA,B  -> A up through B-1
-// -dA+N  -> N values starting at A
+// -dA-N  -> N values starting at A
 for (const arg of process.argv) {
-    const match = arg.match(/^-d(\d{1,4})(?:,(\d{1,4})|\+(\d{1,4}))$/);
+    const match = arg.match(/^-d(\d{1,4})(?:-(\d{1,4})|\+(\d{1,4}))$/);
     if (!match) {
         continue;
     }
@@ -64,4 +64,5 @@ for ( const tapeName of ["J", "K", "L", "M"]){
     }
 }
 
-console.info(`// Execution Time : ${(elapsedMillis/1000).toFixed(2)}s`)
+if (process.argv.includes("-t"))
+    console.info(`// Execution Time : ${(elapsedMillis/1000).toFixed(2)}s`)
