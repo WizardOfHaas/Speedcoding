@@ -20,6 +20,32 @@ while(getRunning()){
     }
 }
 
+//Optional ram dump
+// -dA,B  -> A up through B-1
+// -dA+N  -> N values starting at A
+for (const arg of process.argv) {
+    const match = arg.match(/^-d(\d{1,4})(?:,(\d{1,4})|\+(\d{1,4}))$/);
+    if (!match) {
+        continue;
+    }
+
+    const begin = Number(match[1]);
+    const requestedEnd = match[2] !== undefined ? Number(match[2]) : begin + Number(match[3]);
+    const end = Math.min(requestedEnd, mem.length); // exclusive
+
+    console.log(`\n// Begin RAM dump from ${begin} to ${end - 1}`);
+
+    // Rows align to multiples of 10; the first and last rows may be short
+    let rowStart = begin;
+    while (rowStart < end) {
+        const rowEnd = Math.min(rowStart - (rowStart % 10) + 10, end);
+        console.log(`${rowStart} DATA ${mem.slice(rowStart, rowEnd).join(" ")}`);
+        rowStart = rowEnd;
+    }
+
+    console.log(`// End RAM dump from ${begin} to ${end - 1}\n`);
+}
+
 //Optionally print out tape on -J -K -L -M
 for ( const tapeName of ["J", "K", "L", "M"]){
     if (process.argv.includes("-" + tapeName)){
