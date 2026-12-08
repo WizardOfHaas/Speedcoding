@@ -861,7 +861,7 @@ const OP2s: Record<number, TOperation> = {
         code: 123,
         execute: (exp) => {
             running = false
-            return exp.LOC + 1
+            return exp.D
         }
     }
 }
