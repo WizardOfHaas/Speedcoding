@@ -3,6 +3,17 @@
 // Generates random numbers in location 322 from 0 to 1
 // Seed at 313
 
+//"Lehmer-style multiplicative congruential generator"
+//Interim Value P = Seed * Multiplier (171)
+//Interim Value T = P - Modulus (30269); if T < 0, P is reduced looping and subtracting Modulus constant; Normally this is T = P mod 30269
+//Set P to equal T
+//X = P  (new seed value)
+//Random Number = New Seed / Modulus
+
+//Repeat for next number with new Seed value generated. Series of numbers is deterministic for a given initial Seed value. 
+
+
+
 %IP 0301
 300 PRINT 0 0322 0322 0000 - -
 
