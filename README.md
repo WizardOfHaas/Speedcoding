@@ -26,3 +26,11 @@ Will load `1 2 3 4` into memory starting at address `100`.
 `%IP XXXX` will set the initial instruction pointer to `XXXX`.
 
 And finally, we have tape. To load tape use the `%TAPE X` command. That will load a single record to tape `X`. The available tape drives right now are `J` and `K`. Each `%TAPE` command loads a single record. To load multiple records you hit multiple `%TAPE` commands.
+
+# How to deploy on Github Pages
+
+Set up GitHub Pages under Settings > Pages to deploy from the `main` branch `/docs` folder.
+
+To deploy a new version do an `npm run build`. The output will be placed in `/docs`.
+
+After pushing this to GitHub it will automatically replace the old version.
