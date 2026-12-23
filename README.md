@@ -2,7 +2,7 @@ This is a partial implementation of Speedcoding, as described here:
 
 https://archive.computerhistory.org/resources/access/text/2018/02/102678975-05-01-acc.pdf
 
-# How to SpeedCode
+# How to SpeedCode locally
 This is a TS implementation, mainly so I can have data types for my sloppy code. To build and run just:
 
  * `npm i` to install dependencies
@@ -13,6 +13,13 @@ This is a TS implementation, mainly so I can have data types for my sloppy code.
 And then open the displayed URL in your browser. That will take you to the web frontend.
 
 I'm planning to have a command line entry point aswell, but the web front makes debugging way easier.
+
+# How to SpeedCode on the web
+This is the same implementation, hosted on my website. To use, just visit:
+
+[https://adventofcomputing.com/Speedcoding/](https://adventofcomputing.com/Speedcoding/)
+
+
 
 # I've modified the spec!
 In order to make SpeedCo usable (without access to a 701 machine room) I've added a few extra comamnds.
